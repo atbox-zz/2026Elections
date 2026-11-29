@@ -1,0 +1,6 @@
+{
+  "name": "2026台灣地方公職人員選舉戰略戰術分析與即時開票系統",
+  "description": "2026年台灣九合一地方公職人員選舉戰略戰術分析與即時開票平台，具備22縣市互動視覺化向量地圖、戰情室兵推模擬、即時票數推進、激戰區差距分析及手機版專屬介面。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
