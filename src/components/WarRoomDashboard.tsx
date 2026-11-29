@@ -24,6 +24,7 @@ import { CampaignTimeline } from './CampaignTimeline';
 import { SocialSentimentMonitor } from './SocialSentimentMonitor';
 import { ForecastVsActualAnalysis } from './ForecastVsActualAnalysis';
 import { HistoricalTerritoryComparison } from './HistoricalTerritoryComparison';
+import { CandidateAvatar } from './CandidateAvatar';
 import { NATIONAL_DEMOGRAPHICS_TREND, NATIONAL_PARTY_VOTE_TREND } from '../data/demographicsData';
 import { Flame, TrendingUp, PieChart as PieChartIcon, CheckCircle2, Activity, Vote, Clock } from 'lucide-react';
 
@@ -1313,6 +1314,7 @@ export const WarRoomDashboard: React.FC<WarRoomDashboardProps> = ({
                       <div key={cand.id}>
                         <div className="flex items-center justify-between text-xs mb-1">
                           <span className="flex items-center gap-1.5 font-medium text-slate-200">
+                            <CandidateAvatar name={cand.name} party={cand.party} size="xs" />
                             <span
                               className="px-1.5 py-0.2 rounded text-[10px] font-bold font-mono tracking-tight shadow-sm border"
                               style={{
@@ -1420,15 +1422,14 @@ export const WarRoomDashboard: React.FC<WarRoomDashboardProps> = ({
                   </span>
                 </div>
                 <div className="text-[11px] text-slate-300 flex items-center justify-between mb-1">
-                  <span className="flex items-center gap-1">
-                    <span className="px-1 py-0.2 rounded text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700 font-mono">
+                  <span className="flex items-center gap-1.5 min-w-0">
+                    {item.leader && (
+                      <CandidateAvatar name={item.leader.name} party={item.leader.party} size="xs" />
+                    )}
+                    <span className="px-1 py-0.2 rounded text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700 font-mono shrink-0">
                       {item.leader?.number}號
                     </span>
-                    <span
-                      className="w-2 h-2 rounded-full"
-                      style={{ backgroundColor: PARTIES[item.leader?.party || 'IND'].color }}
-                    />
-                    {item.leader?.name}
+                    <span className="truncate font-medium text-slate-200">{item.leader?.name}</span>
                   </span>
                   <span className="tabular-nums font-bold text-white">
                     {isLive ? `${item.leader?.percentage}%` : `${item.leader?.pollSupport}%`}

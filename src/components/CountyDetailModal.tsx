@@ -4,6 +4,7 @@ import { PARTIES } from '../data/parties';
 import { DemographicTrendsChart } from './DemographicTrendsChart';
 import { VoterDemographicRadarChart } from './VoterDemographicRadarChart';
 import { getCountyDemographicsAndTrends, getCountyVoterDemographicProfile } from '../data/demographicsData';
+import { CandidateAvatar } from './CandidateAvatar';
 import { X, CheckCircle, AlertTriangle, ChevronRight, ChevronLeft, Building2, MapPin, Award, Siren } from 'lucide-react';
 
 interface CountyDetailModalProps {
@@ -143,11 +144,12 @@ export const CountyDetailModal: React.FC<CountyDetailModalProps> = ({
           {/* Declared Winner Banner (Live Mode) */}
           {isLive && county.winnerAnnounced && leader && (
             <div className="rounded-xl border border-emerald-600/80 bg-emerald-950/60 p-3.5 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <CheckCircle className="w-5 h-5 text-emerald-400 shrink-0" />
+              <div className="flex items-center gap-3">
+                <CandidateAvatar name={leader.name} party={leader.party} size="xl" />
                 <div>
-                  <div className="text-sm font-black text-emerald-200">
-                    {leader.number}號 {leader.name}（{PARTIES[leader.party].name}）確定當選！
+                  <div className="text-sm font-black text-emerald-200 flex items-center gap-1.5">
+                    <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0" />
+                    <span>{leader.number}號 {leader.name}（{PARTIES[leader.party].name}）確定當選！</span>
                   </div>
                   <div className="text-xs text-emerald-100/80 font-mono tabular-nums mt-0.5">
                     得票數 {leader.currentVotes.toLocaleString()} 票（{leader.percentage}%）· 領先 {voteMargin.toLocaleString()} 票
@@ -291,7 +293,8 @@ export const CountyDetailModal: React.FC<CountyDetailModalProps> = ({
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2.5">
+                        <CandidateAvatar name={cand.name} party={cand.party} size="lg" />
                         <div
                           className="flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-black font-mono tracking-tight shadow-sm border"
                           style={{

@@ -284,25 +284,26 @@ export default function App() {
         {/* Tab 1: War Room Overview */}
         {activeTab === 'overview' && (
           <div className="space-y-5 animate-in fade-in duration-150">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-              {/* Left Column: Quick Map Snapshot */}
-              <div className="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-xl p-3 flex flex-col justify-between">
-                <div className="flex items-center justify-between pb-2 border-b border-slate-800">
-                  <div className="flex items-center gap-2">
-                    <MapPin className="w-4 h-4 text-sky-400" />
-                    <span className="font-bold text-sm text-white">
-                      {systemMode === 'live_sim' ? '全台即時開票／領先政黨版圖' : '全台預估勝選政黨版圖'}
-                    </span>
-                  </div>
-                  <button
-                    onClick={() => setActiveTab('map')}
-                    className="text-xs text-sky-400 hover:underline"
-                  >
-                    開啟完整地圖 →
-                  </button>
+            {/* Top Full-Width Section: National Map & Party Territory Snapshot */}
+            <section className="bg-slate-900 border border-slate-800 rounded-xl p-3.5 sm:p-4 flex flex-col gap-3">
+              <div className="flex items-center justify-between pb-2.5 border-b border-slate-800">
+                <div className="flex items-center gap-2">
+                  <MapPin className="w-4 h-4 text-sky-400" />
+                  <span className="font-bold text-sm sm:text-base text-white">
+                    {systemMode === 'live_sim' ? '全台即時開票／領先政黨版圖' : '全台預估勝選政黨版圖'}
+                  </span>
                 </div>
+                <button
+                  onClick={() => setActiveTab('map')}
+                  className="text-xs text-sky-400 hover:underline font-medium"
+                >
+                  開啟完整地圖 →
+                </button>
+              </div>
 
-                <div className="flex-1 min-h-[380px] flex items-center justify-center">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+                {/* Interactive Taiwan SVG Map */}
+                <div className="lg:col-span-7 min-h-[380px] flex items-center justify-center">
                   <TaiwanMap
                     counties={computedCounties}
                     selectedCountyId={selectedCountyId}
@@ -315,38 +316,90 @@ export default function App() {
                   />
                 </div>
 
-                {/* Live Vote-Driven Party Territory Footer */}
-                <div className="mt-3 pt-2.5 border-t border-slate-800/80 grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-                  {partyTerritorySummary.map(item => (
-                    <div
-                      key={item.id}
-                      className="bg-slate-950/90 border border-slate-800/90 rounded-lg px-2 py-1.5 flex items-center justify-between gap-1"
-                    >
-                      <div className="flex items-center gap-1.5 min-w-0">
-                        <span
-                          className="w-2 h-2 rounded-full shrink-0"
-                          style={{ backgroundColor: item.color }}
-                        />
-                        <span className="text-[11px] font-semibold text-slate-300 truncate">{item.label}</span>
+                {/* Party Territory Summary & Quick 22-County Selector */}
+                <div className="lg:col-span-5 flex flex-col gap-3">
+                  <div className="grid grid-cols-2 gap-2">
+                    {partyTerritorySummary.map(item => (
+                      <div
+                        key={item.id}
+                        className="bg-slate-950/90 border border-slate-800/90 rounded-lg px-3 py-2.5 flex items-center justify-between gap-2"
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span
+                            className="w-2.5 h-2.5 rounded-full shrink-0"
+                            style={{ backgroundColor: item.color }}
+                          />
+                          <span className="text-xs font-semibold text-slate-200 truncate">{item.label}</span>
+                        </div>
+                        <div className="text-right font-mono tabular-nums leading-tight shrink-0">
+                          <span className="text-sm font-black text-white">{item.seats}席</span>
+                          <span className="block text-[10px] text-sky-400">{item.pct}%</span>
+                        </div>
                       </div>
-                      <div className="text-right font-mono tabular-nums leading-tight shrink-0">
-                        <span className="text-xs font-black text-white">{item.seats}席</span>
-                        <span className="block text-[9px] text-sky-400">{item.pct}%</span>
-                      </div>
+                    ))}
+                  </div>
+
+                  {/* Quick 22-County Territory Chips */}
+                  <div className="bg-slate-950/70 border border-slate-800/80 rounded-lg p-3 space-y-2">
+                    <div className="flex items-center justify-between text-[11px] text-slate-400">
+                      <span className="font-semibold text-slate-300">22 縣市即時版圖快選</span>
+                      <span>點擊查看候選人明細</span>
                     </div>
-                  ))}
+                    <div className="flex flex-wrap gap-1.5">
+                      {computedCounties.map(c => {
+                        const isLive = systemMode === 'live_sim';
+                        const sorted = [...c.candidates].sort((a, b) =>
+                          isLive ? b.currentVotes - a.currentVotes : b.pollSupport - a.pollSupport
+                        );
+                        const leader = sorted[0];
+                        let activeParty = c.predictedWinnerParty;
+                        if (isLive) {
+                          if (c.winnerAnnounced && c.winnerCandidateId) {
+                            const w = c.candidates.find(cand => cand.id === c.winnerCandidateId);
+                            if (w) activeParty = w.party;
+                          } else if (leader && leader.currentVotes > 0) {
+                            activeParty = leader.party;
+                          }
+                        }
+                        const partyColor = PARTIES[activeParty]?.color || '#64748b';
+                        const isSelected = selectedCountyId === c.id;
+
+                        return (
+                          <button
+                            key={c.id}
+                            type="button"
+                            onClick={() => handleSelectCounty(c.id)}
+                            className={`px-2 py-1 rounded-md border text-[11px] transition-colors flex items-center gap-1.5 cursor-pointer ${
+                              isSelected
+                                ? 'bg-blue-950/90 border-sky-400 text-white font-bold'
+                                : 'bg-slate-900/90 border-slate-800 text-slate-300 hover:border-slate-600 hover:text-white'
+                            }`}
+                          >
+                            <span
+                              className="w-2 h-2 rounded-full shrink-0"
+                              style={{ backgroundColor: partyColor }}
+                            />
+                            <span>{c.name}</span>
+                            {leader && (
+                              <span className="text-[10px] font-mono text-slate-400 tabular-nums">
+                                {isLive ? `${leader.percentage}%` : `${leader.pollSupport}%`}
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
                 </div>
               </div>
+            </section>
 
-              {/* Right Column: High-Command War Room Strategic Hub */}
-              <div className="lg:col-span-7">
-                <WarRoomDashboard
-                  counties={computedCounties}
-                  onSelectCounty={handleSelectCounty}
-                  systemMode={systemMode}
-                />
-              </div>
-            </div>
+            {/* Full-Width High-Command War Room Strategic Hub Below */}
+            <WarRoomDashboard
+              counties={computedCounties}
+              onSelectCounty={handleSelectCounty}
+              systemMode={systemMode}
+            />
           </div>
         )}
 

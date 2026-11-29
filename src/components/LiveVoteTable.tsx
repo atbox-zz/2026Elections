@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { CountyElectionData, SystemMode } from '../types/election';
 import { INITIAL_COUNTIES } from '../data/countiesData';
 import { PARTIES } from '../data/parties';
+import { CandidateAvatar } from './CandidateAvatar';
 import { Search, ArrowUpDown, Eye, AlertTriangle, CheckCircle2, Table2, Activity, ClipboardList } from 'lucide-react';
 
 interface LiveVoteTableProps {
@@ -542,7 +543,8 @@ export const LiveVoteTable: React.FC<LiveVoteTableProps> = ({
 
                     <td className="py-2.5 px-2 whitespace-nowrap">
                       {leader ? (
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex items-center gap-2">
+                          <CandidateAvatar name={leader.name} party={leader.party} size="sm" />
                           <span
                             className="px-1.5 py-0.5 rounded text-[10px] font-bold font-mono tracking-tight border"
                             style={{
@@ -554,10 +556,6 @@ export const LiveVoteTable: React.FC<LiveVoteTableProps> = ({
                           >
                             {leader.number}號
                           </span>
-                          <span
-                            className="w-2.5 h-2.5 rounded-full inline-block"
-                            style={{ backgroundColor: PARTIES[leader.party].color }}
-                          />
                           <span className="font-bold text-slate-100">{leader.name}</span>
                           <span
                             className="text-[10px] px-1 rounded font-medium"
@@ -848,22 +846,21 @@ export const LiveVoteTable: React.FC<LiveVoteTableProps> = ({
 
                           <td className="py-2.5 px-2 whitespace-nowrap">
                             {leader && partyInfo ? (
-                              <div>
-                                <div className="flex items-center gap-1.5">
-                                  <span
-                                    className="w-2 h-2 rounded-full shrink-0"
-                                    style={{ backgroundColor: partyInfo.color }}
-                                  />
-                                  <span className="font-bold text-white">{leader.name}</span>
-                                  <span className="text-[11px]" style={{ color: partyInfo.color }}>
-                                    {partyInfo.shortName}
-                                  </span>
-                                </div>
-                                {row.isWinnerFlipped && row.preWinner && (
-                                  <div className="text-[10px] text-amber-400 mt-0.5">
-                                    選前預估領先：{row.preWinner.name} ({PARTIES[row.preWinner.party].shortName})
+                              <div className="flex items-center gap-2">
+                                <CandidateAvatar name={leader.name} party={leader.party} size="xs" />
+                                <div>
+                                  <div className="flex items-center gap-1.5">
+                                    <span className="font-bold text-white">{leader.name}</span>
+                                    <span className="text-[11px]" style={{ color: partyInfo.color }}>
+                                      {partyInfo.shortName}
+                                    </span>
                                   </div>
-                                )}
+                                  {row.isWinnerFlipped && row.preWinner && (
+                                    <div className="text-[10px] text-amber-400 mt-0.5">
+                                      選前預估領先：{row.preWinner.name} ({PARTIES[row.preWinner.party].shortName})
+                                    </div>
+                                  )}
+                                </div>
                               </div>
                             ) : '—'}
                           </td>
@@ -1041,19 +1038,24 @@ export const LiveVoteTable: React.FC<LiveVoteTableProps> = ({
                       <div className="space-y-2">
                         {/* Top row: County + Metadata + Variance Status */}
                         <div className="flex items-start justify-between gap-2">
-                          <div>
-                            <div className="flex items-center gap-1.5">
-                              <h4 className="text-sm font-bold text-white">{row.county.name}</h4>
-                              {leader && partyInfo && (
-                                <span className="text-xs font-medium" style={{ color: partyInfo.color }}>
-                                  {leader.name} ({partyInfo.shortName})
-                                </span>
-                              )}
-                            </div>
-                            <div className="text-[11px] text-slate-400 mt-0.5 flex items-center gap-1.5">
-                              <span>{row.county.ratingLabel}</span>
-                              <span aria-hidden="true">·</span>
-                              <span className="font-mono tabular-nums">未表態 {row.county.undecidedRatio}%</span>
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            {leader && (
+                              <CandidateAvatar name={leader.name} party={leader.party} size="sm" />
+                            )}
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <h4 className="text-sm font-bold text-white">{row.county.name}</h4>
+                                {leader && partyInfo && (
+                                  <span className="text-xs font-medium truncate" style={{ color: partyInfo.color }}>
+                                    {leader.name} ({partyInfo.shortName})
+                                  </span>
+                                )}
+                              </div>
+                              <div className="text-[11px] text-slate-400 mt-0.5 flex items-center gap-1.5">
+                                <span>{row.county.ratingLabel}</span>
+                                <span aria-hidden="true">·</span>
+                                <span className="font-mono tabular-nums">未表態 {row.county.undecidedRatio}%</span>
+                              </div>
                             </div>
                           </div>
 
