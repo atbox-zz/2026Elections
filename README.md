@@ -1,3 +1,4 @@
+2026台灣地方公職人員選舉戰略戰術分析與即時開票系統
 Vite + TypeScript + Bun/Node.js 網頁應用程式。
 
 環境變數管理：根目錄包含 .env.example 與 .gitignore。
