@@ -8,6 +8,7 @@ Vite + TypeScript + Bun/Node.js 網頁應用程式。
 正式上線前，務必將環境變數設為 NODE_ENV=production，
 
 作法一：使用 Bun 執行正式版（推薦，符合專案的 bun.lock）
+
 1.取得程式碼與安裝正式相依套件
   在終端機 clone 儲存庫並安裝套件：
   git clone https://github.com/atbox-zz/2026Elections.git
