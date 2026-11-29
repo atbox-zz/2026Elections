@@ -178,16 +178,16 @@ export const VoterDemographicRadarChart: React.FC<VoterDemographicRadarChartProp
             cy="50%"
             outerRadius="72%"
           >
-            <PolarGrid stroke="#334155" strokeDasharray="3 3" />
+            <PolarGrid stroke="var(--color-slate-700)" strokeDasharray="3 3" />
             <PolarAngleAxis
               dataKey="dimension"
-              tick={{ fill: '#cbd5e1', fontSize: 11, fontWeight: 600 }}
+              tick={{ fill: 'var(--color-slate-200)', fontSize: 11, fontWeight: 600 }}
             />
             <PolarRadiusAxis
               angle={30}
               domain={[0, 'auto']}
-              tick={{ fill: '#64748b', fontSize: 10 }}
-              stroke="#334155"
+              tick={{ fill: 'var(--color-slate-400)', fontSize: 10 }}
+              stroke="var(--color-slate-700)"
             />
             <Tooltip content={<CustomRadarTooltip />} />
             <Legend

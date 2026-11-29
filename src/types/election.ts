@@ -198,3 +198,47 @@ export interface OverallStats {
   seatsLeading: Record<PartyId, number>;
   populationGoverned: Record<PartyId, number>;
 }
+
+export interface SentimentKeywordMetric {
+  term: string;
+  sharePct: number;
+  sentiment: 'positive' | 'negative' | 'neutral';
+  netScore: number; // -1.0 to +1.0
+}
+
+export interface ConstituencySentimentMetric {
+  countyId: string;
+  countyName: string;
+  buzzVolume: number;
+  buzzSurgePct: number;
+  positivePct: number;
+  neutralPct: number;
+  negativePct: number;
+  pnRatio: number;
+  sentimentShiftIndex: number; // -100 to +100
+  correlationScore: number; // Pearson r magnitude / direction (-1 to +1)
+  explainedErrorPct: number; // Percentage points of error explained by online sentiment shift
+  dominantChannel: string;
+  keywords: SentimentKeywordMetric[];
+  quantifiedDiagnosis: string;
+}
+
+export interface ConstituencySentimentSummary {
+  totalKeywordsTracked: number;
+  avgPearsonR: number;
+  rSquaredPct: number;
+  flippedSentimentSurgeAvg: number;
+  normalSentimentSurgeAvg: number;
+  negativeBuzzErrorMultiplier: number;
+}
+
+export interface ConstituencySentimentApiResponse {
+  success: boolean;
+  source: string;
+  fetchedAt: string;
+  cached?: boolean;
+  fallback?: boolean;
+  summary: ConstituencySentimentSummary;
+  counties: Record<string, ConstituencySentimentMetric>;
+}
+

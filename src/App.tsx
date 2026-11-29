@@ -14,6 +14,7 @@ import { LiveVoteTable } from './components/LiveVoteTable';
 import { CouncilAnalysis } from './components/CouncilAnalysis';
 import { CountyDetailModal } from './components/CountyDetailModal';
 import { MobileBottomNav, TabType } from './components/MobileBottomNav';
+import { BackgroundThemeSelector } from './components/BackgroundThemeSelector';
 import { PARTIES } from './data/parties';
 import {
   MapPin,
@@ -229,8 +230,9 @@ export default function App() {
             </button>
           </nav>
 
-          {/* Zone 3: 1 Primary Action (Mode Switcher) */}
+          {/* Zone 3: Background Theme Selector & Mode Switcher */}
           <div className="flex items-center gap-2 shrink-0">
+            <BackgroundThemeSelector />
             <button
               onClick={handleToggleSystemMode}
               className={`min-h-[38px] px-3.5 py-1.5 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap ${

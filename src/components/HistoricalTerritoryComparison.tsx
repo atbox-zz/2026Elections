@@ -263,13 +263,14 @@ export const HistoricalTerritoryComparison: React.FC<HistoricalTerritoryComparis
                 data={summary.partyChartData}
                 margin={{ top: 10, right: 12, left: -18, bottom: 2 }}
               >
-                <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" opacity={0.7} />
-                <XAxis dataKey="name" stroke="#64748b" tick={{ fill: '#cbd5e1', fontSize: 11 }} />
-                <YAxis domain={[0, 16]} allowDecimals={false} stroke="#64748b" tick={{ fill: '#94a3b8', fontSize: 11 }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--color-slate-800)" opacity={0.8} />
+                <XAxis dataKey="name" stroke="var(--color-slate-500)" tick={{ fill: 'var(--color-slate-300)', fontSize: 11 }} />
+                <YAxis domain={[0, 16]} allowDecimals={false} stroke="var(--color-slate-500)" tick={{ fill: 'var(--color-slate-400)', fontSize: 11 }} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#0f172a',
-                    borderColor: '#334155',
+                    backgroundColor: 'var(--color-slate-900)',
+                    borderColor: 'var(--color-slate-700)',
+                    color: 'var(--color-slate-100)',
                     borderRadius: '10px',
                     fontSize: '12px'
                   }}

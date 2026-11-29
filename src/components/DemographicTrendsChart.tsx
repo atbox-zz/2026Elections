@@ -108,19 +108,19 @@ export const DemographicTrendsChart: React.FC<DemographicTrendsChartProps> = ({
           {chartView === 'party' ? (
             /* 1. Historical Party Vote Trends Line Chart */
             <LineChart data={trendsData} margin={{ top: 10, right: 15, left: -15, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" opacity={0.7} />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--color-slate-800)" opacity={0.8} />
               <XAxis
                 dataKey="label"
-                stroke="#64748b"
-                tick={{ fill: '#94a3b8', fontSize: 11 }}
-                axisLine={{ stroke: '#334155' }}
+                stroke="var(--color-slate-500)"
+                tick={{ fill: 'var(--color-slate-400)', fontSize: 11 }}
+                axisLine={{ stroke: 'var(--color-slate-700)' }}
               />
               <YAxis
                 unit="%"
                 domain={[0, 70]}
-                stroke="#64748b"
-                tick={{ fill: '#94a3b8', fontSize: 11 }}
-                axisLine={{ stroke: '#334155' }}
+                stroke="var(--color-slate-500)"
+                tick={{ fill: 'var(--color-slate-400)', fontSize: 11 }}
+                axisLine={{ stroke: 'var(--color-slate-700)' }}
               />
               <Tooltip content={<CustomTooltip />} />
               <Legend
@@ -193,19 +193,19 @@ export const DemographicTrendsChart: React.FC<DemographicTrendsChartProps> = ({
                   <stop offset="95%" stopColor="#10b981" stopOpacity={0.2} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" opacity={0.7} />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--color-slate-800)" opacity={0.8} />
               <XAxis
                 dataKey="label"
-                stroke="#64748b"
-                tick={{ fill: '#94a3b8', fontSize: 11 }}
-                axisLine={{ stroke: '#334155' }}
+                stroke="var(--color-slate-500)"
+                tick={{ fill: 'var(--color-slate-400)', fontSize: 11 }}
+                axisLine={{ stroke: 'var(--color-slate-700)' }}
               />
               <YAxis
                 unit="%"
                 domain={[0, 100]}
-                stroke="#64748b"
-                tick={{ fill: '#94a3b8', fontSize: 11 }}
-                axisLine={{ stroke: '#334155' }}
+                stroke="var(--color-slate-500)"
+                tick={{ fill: 'var(--color-slate-400)', fontSize: 11 }}
+                axisLine={{ stroke: 'var(--color-slate-700)' }}
               />
               <Tooltip content={<CustomTooltip />} />
               <Legend

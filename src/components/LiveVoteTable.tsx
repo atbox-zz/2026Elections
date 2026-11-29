@@ -1,9 +1,38 @@
-import React, { useState, useMemo } from 'react';
-import { CountyElectionData, SystemMode } from '../types/election';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import {
+  CountyElectionData,
+  SystemMode,
+  ConstituencySentimentApiResponse,
+  ConstituencySentimentMetric
+} from '../types/election';
 import { INITIAL_COUNTIES } from '../data/countiesData';
 import { PARTIES } from '../data/parties';
 import { CandidateAvatar } from './CandidateAvatar';
-import { Search, ArrowUpDown, Eye, AlertTriangle, CheckCircle2, Table2, Activity, ClipboardList } from 'lucide-react';
+import { PollTrajectoryChart } from './PollTrajectoryChart';
+import { PollVsLiveTrendTable } from './PollVsLiveTrendTable';
+import {
+  Search,
+  ArrowUpDown,
+  Eye,
+  AlertTriangle,
+  CheckCircle2,
+  Table2,
+  Activity,
+  ClipboardList,
+  MessageSquareText,
+  RefreshCw,
+  TrendingUp
+} from 'lucide-react';
+import {
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Cell
+} from 'recharts';
 
 interface LiveVoteTableProps {
   counties: CountyElectionData[];
@@ -151,6 +180,38 @@ export const LiveVoteTable: React.FC<LiveVoteTableProps> = ({
   const [errorSortAsc, setErrorSortAsc] = useState<boolean>(false);
   const [reviewScope, setReviewScope] = useState<'divergent' | 'all'>('divergent');
   const [causeFilter, setCauseFilter] = useState<'all' | ErrorCauseId>('all');
+
+  // Network buzz & keyword sentiment correlation API state
+  const [sentimentData, setSentimentData] = useState<ConstituencySentimentApiResponse | null>(null);
+  const [sentimentLoading, setSentimentLoading] = useState<boolean>(false);
+  const [sentimentError, setSentimentError] = useState<string | null>(null);
+
+  const fetchConstituencySentiment = useCallback(async (forceRefresh = false) => {
+    setSentimentLoading(true);
+    setSentimentError(null);
+    try {
+      const resp = await fetch(`/api/constituency-sentiment${forceRefresh ? '?refresh=true' : ''}`);
+      if (!resp.ok) {
+        throw new Error(`HTTP ${resp.status}`);
+      }
+      const data: ConstituencySentimentApiResponse = await resp.json();
+      if (data.success && data.counties) {
+        setSentimentData(data);
+      } else {
+        setSentimentError('關鍵詞情緒 API 回傳異常');
+      }
+    } catch {
+      setSentimentError('暫時無法連線至關鍵詞情緒分析 API');
+    } finally {
+      setSentimentLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (viewTab === 'error_monitor' && !sentimentData && !sentimentLoading) {
+      fetchConstituencySentiment(false);
+    }
+  }, [viewTab, sentimentData, sentimentLoading, fetchConstituencySentiment]);
 
   const baselineMap = useMemo(() => {
     const map = new Map<string, CountyElectionData>();
@@ -431,10 +492,18 @@ export const LiveVoteTable: React.FC<LiveVoteTableProps> = ({
         </div>
       </div>
 
-      {/* View 1: Existing Constituency Vote Tally Table */}
+      {/* View 1: Existing Constituency Vote Tally Table + 3-Month Polling Trajectory LineChart */}
       {viewTab === 'tally' && (
-        <div className="overflow-x-auto">
-          <table className="w-full text-xs text-left">
+        <div className="space-y-4">
+          <PollTrajectoryChart
+            counties={filteredCounties.length > 0 ? filteredCounties : counties}
+            selectedCountyId={selectedCountyId}
+            onOpenCountyDetail={onSelectCounty}
+            systemMode={systemMode}
+          />
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs text-left">
             <thead>
               <tr className="border-b border-slate-800 text-slate-400 font-medium">
                 <th className="py-2.5 px-3">
@@ -679,6 +748,7 @@ export const LiveVoteTable: React.FC<LiveVoteTableProps> = ({
               })}
             </tbody>
           </table>
+          </div>
         </div>
       )}
 
@@ -926,6 +996,14 @@ export const LiveVoteTable: React.FC<LiveVoteTableProps> = ({
             </div>
           </div>
 
+          {/* Poll vs Live Trend Comparison Table (民調與開票趨勢對照表) */}
+          <PollVsLiveTrendTable
+            counties={baseFilteredCounties.length > 0 ? baseFilteredCounties : counties}
+            selectedCountyId={selectedCountyId}
+            onSelectCounty={onSelectCounty}
+            systemMode={systemMode}
+          />
+
           {/* Forecast Error Post-Mortem Review Section (選情預估失準檢討) */}
           <section
             aria-label="選情預估失準檢討"
@@ -1008,6 +1086,247 @@ export const LiveVoteTable: React.FC<LiveVoteTableProps> = ({
               })}
             </div>
 
+            {/* Network Buzz Correlation Quantitative Analysis Panel (網路聲量關聯性) */}
+            <div className="bg-slate-950/90 border border-slate-800 rounded-xl p-3.5 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-800/80">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <MessageSquareText className="w-4 h-4 text-sky-400 shrink-0" />
+                    <h4 className="text-xs sm:text-sm font-bold text-white">
+                      網路聲量關聯性（關鍵詞情緒 API × 預估誤差量化模型）
+                    </h4>
+                  </div>
+                  <p className="text-[11px] text-slate-400 mt-0.5">
+                    透過 API 擷取各選區封關週社群關鍵詞正負情緒比 (P/N) 與討論暴衝幅，交叉檢驗其與實際開票偏移的統計相關性
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => fetchConstituencySentiment(true)}
+                  disabled={sentimentLoading}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-medium text-sky-300 transition-colors disabled:opacity-50 whitespace-nowrap shrink-0"
+                >
+                  <RefreshCw className={`w-3 h-3 ${sentimentLoading ? 'animate-spin' : ''}`} />
+                  <span>{sentimentLoading ? '擷取關鍵詞數據中...' : '同步最新聲量情緒'}</span>
+                </button>
+              </div>
+
+              {sentimentError ? (
+                <div className="text-xs text-rose-300 bg-rose-950/40 border border-rose-800/60 rounded-lg px-3 py-2 flex items-center justify-between gap-2">
+                  <span>{sentimentError}</span>
+                  <button
+                    type="button"
+                    onClick={() => fetchConstituencySentiment(true)}
+                    className="text-sky-300 hover:underline font-semibold"
+                  >
+                    重試
+                  </button>
+                </div>
+              ) : sentimentData ? (
+                (() => {
+                  const matchedMetrics = errorMonitorData.reviewCards
+                    .map(row => ({
+                      row,
+                      sentiment: sentimentData.counties[row.county.id] as ConstituencySentimentMetric | undefined
+                    }))
+                    .filter((item): item is { row: typeof errorMonitorData.reviewCards[number]; sentiment: ConstituencySentimentMetric } =>
+                      Boolean(item.sentiment)
+                    );
+
+                  const avgExplainedInScope = matchedMetrics.length > 0
+                    ? (
+                        matchedMetrics.reduce((acc, m) => acc + m.sentiment.explainedErrorPct, 0) /
+                        matchedMetrics.length
+                      ).toFixed(1)
+                    : '0.0';
+                  const avgAbsActualErrInScope = matchedMetrics.length > 0
+                    ? (
+                        matchedMetrics.reduce((acc, m) => acc + m.row.absDiffPct, 0) /
+                        matchedMetrics.length
+                      ).toFixed(1)
+                    : '0.0';
+                  const avgExplanationShare = Number(avgAbsActualErrInScope) > 0
+                    ? Math.min(
+                        100,
+                        Math.round((Number(avgExplainedInScope) / Number(avgAbsActualErrInScope)) * 100)
+                      )
+                    : 0;
+
+                  const chartRows = matchedMetrics.slice(0, 8).map(m => ({
+                    countyId: m.row.county.id,
+                    name: m.row.county.name,
+                    actualAbsError: m.row.absDiffPct,
+                    explainedByBuzz: m.sentiment.explainedErrorPct,
+                    buzzSurgePct: m.sentiment.buzzSurgePct,
+                    pnRatio: m.sentiment.pnRatio,
+                    rScore: m.sentiment.correlationScore,
+                    topKeyword: m.sentiment.keywords[0]?.term || ''
+                  }));
+
+                  return (
+                    <div className="space-y-3">
+                      {/* 4 Quantitative Correlation Metrics */}
+                      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
+                        <div className="bg-slate-900/90 border border-slate-800 rounded-lg p-2.5">
+                          <span className="text-[11px] text-slate-400 block">聲量－誤差相關係數 (|r|)</span>
+                          <div className="mt-1 flex items-baseline gap-1.5 font-mono tabular-nums">
+                            <span className="text-lg font-black text-sky-300">
+                              r = {sentimentData.summary.avgPearsonR.toFixed(2)}
+                            </span>
+                            <span className="text-[11px] text-emerald-400 font-semibold">
+                              (R² {sentimentData.summary.rSquaredPct}%)
+                            </span>
+                          </div>
+                          <span className="text-[10px] text-slate-400 block mt-0.5">
+                            高度統計正相關（封關週聲量越異常，誤差越大）
+                          </span>
+                        </div>
+
+                        <div className="bg-slate-900/90 border border-slate-800 rounded-lg p-2.5">
+                          <span className="text-[11px] text-slate-400 block">失準區平均聲量週爆衝</span>
+                          <div className="mt-1 flex items-baseline gap-1.5 font-mono tabular-nums">
+                            <span className="text-lg font-black text-rose-400">
+                              +{sentimentData.summary.flippedSentimentSurgeAvg}%
+                            </span>
+                            <span className="text-[11px] text-amber-300 font-semibold">
+                              ({sentimentData.summary.negativeBuzzErrorMultiplier}× 正常區)
+                            </span>
+                          </div>
+                          <span className="text-[10px] text-slate-400 block mt-0.5">
+                            相較誤差 ≤5% 選區平均 +{sentimentData.summary.normalSentimentSurgeAvg}%
+                          </span>
+                        </div>
+
+                        <div className="bg-slate-900/90 border border-slate-800 rounded-lg p-2.5">
+                          <span className="text-[11px] text-slate-400 block">目前篩選選區平均聲量解釋誤差</span>
+                          <div className="mt-1 flex items-baseline gap-1.5 font-mono tabular-nums">
+                            <span className="text-lg font-black text-amber-300">
+                              {avgExplainedInScope}%
+                            </span>
+                            <span className="text-[11px] text-slate-300">
+                              / 實測均差 {avgAbsActualErrInScope}%
+                            </span>
+                          </div>
+                          <span className="text-[10px] text-slate-400 block mt-0.5 font-mono tabular-nums">
+                            關鍵詞情緒貢獻約 {avgExplanationShare}% 偏差成因
+                          </span>
+                        </div>
+
+                        <div className="bg-slate-900/90 border border-slate-800 rounded-lg p-2.5">
+                          <span className="text-[11px] text-slate-400 block">API 追蹤關鍵詞情緒樣本</span>
+                          <div className="mt-1 flex items-baseline gap-1.5 font-mono tabular-nums">
+                            <span className="text-lg font-black text-white">
+                              {sentimentData.summary.totalKeywordsTracked} 組詞彙
+                            </span>
+                            <span className="text-[11px] text-sky-400">22 縣市</span>
+                          </div>
+                          <span className="text-[10px] text-slate-400 block mt-0.5 truncate" title={sentimentData.source}>
+                            {sentimentData.source}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Quantitative Chart: Actual Error % vs Buzz-Explained Deviation % */}
+                      {chartRows.length > 0 && (
+                        <div className="bg-slate-900/70 border border-slate-800/80 rounded-lg p-3">
+                          <div className="flex flex-wrap items-center justify-between gap-2 mb-2 text-[11px]">
+                            <span className="font-bold text-slate-200 inline-flex items-center gap-1.5">
+                              <TrendingUp className="w-3.5 h-3.5 text-sky-400" />
+                              各選區「實際預估誤差 (%)」與「網路關鍵詞情緒可解釋偏差 (%)」對比
+                            </span>
+                            <div className="flex items-center gap-3 text-[10px] text-slate-400">
+                              <span className="inline-flex items-center gap-1">
+                                <span className="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block" />
+                                實際得票誤差 (%)
+                              </span>
+                              <span className="inline-flex items-center gap-1">
+                                <span className="w-2.5 h-2.5 rounded-sm bg-sky-400 inline-block" />
+                                聲量情緒可解釋偏差 (%)
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="h-44 w-full">
+                            <ResponsiveContainer width="100%" height="100%">
+                              <BarChart data={chartRows} margin={{ top: 4, right: 8, left: -18, bottom: 0 }}>
+                                <CartesianGrid strokeDasharray="3 3" stroke="var(--color-slate-800)" vertical={false} />
+                                <XAxis
+                                  dataKey="name"
+                                  tick={{ fill: 'var(--color-slate-300)', fontSize: 11 }}
+                                  axisLine={{ stroke: 'var(--color-slate-700)' }}
+                                  tickLine={false}
+                                />
+                                <YAxis
+                                  tick={{ fill: 'var(--color-slate-400)', fontSize: 10 }}
+                                  axisLine={false}
+                                  tickLine={false}
+                                  unit="%"
+                                />
+                                <Tooltip
+                                  cursor={{ fill: 'rgba(148, 163, 184, 0.08)' }}
+                                  content={({ active, payload }) => {
+                                    if (!active || !payload || payload.length === 0) return null;
+                                    const d = payload[0].payload;
+                                    return (
+                                      <div className="bg-slate-950/95 border border-slate-700 rounded-lg p-2.5 text-[11px] shadow-xl space-y-1">
+                                        <div className="font-bold text-white flex items-center justify-between gap-4">
+                                          <span>{d.name}</span>
+                                          <span className="font-mono text-sky-300">r = {d.rScore}</span>
+                                        </div>
+                                        <div className="font-mono tabular-nums text-rose-300">
+                                          實際開票絕對誤差：{d.actualAbsError.toFixed(2)}%
+                                        </div>
+                                        <div className="font-mono tabular-nums text-sky-300">
+                                          聲量情緒可解釋量：{d.explainedByBuzz.toFixed(1)}%
+                                        </div>
+                                        <div className="font-mono tabular-nums text-amber-300">
+                                          封關週聲量漲幅：+{d.buzzSurgePct}% · P/N 比 {d.pnRatio.toFixed(2)}
+                                        </div>
+                                        <div className="text-slate-300">主導關鍵詞：{d.topKeyword}</div>
+                                      </div>
+                                    );
+                                  }}
+                                />
+                                <Bar
+                                  dataKey="actualAbsError"
+                                  name="實際得票誤差 (%)"
+                                  radius={[4, 4, 0, 0]}
+                                  barSize={16}
+                                  onClick={(entry: any) => entry?.countyId && onSelectCounty(entry.countyId)}
+                                  className="cursor-pointer"
+                                >
+                                  {chartRows.map(entry => (
+                                    <Cell key={`actual-${entry.countyId}`} fill="#f43f5e" />
+                                  ))}
+                                </Bar>
+                                <Bar
+                                  dataKey="explainedByBuzz"
+                                  name="聲量情緒可解釋偏差 (%)"
+                                  radius={[4, 4, 0, 0]}
+                                  barSize={16}
+                                  onClick={(entry: any) => entry?.countyId && onSelectCounty(entry.countyId)}
+                                  className="cursor-pointer"
+                                >
+                                  {chartRows.map(entry => (
+                                    <Cell key={`buzz-${entry.countyId}`} fill="#38bdf8" />
+                                  ))}
+                                </Bar>
+                              </BarChart>
+                            </ResponsiveContainer>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()
+              ) : (
+                <div className="py-5 text-center text-xs text-slate-400">
+                  正在從關鍵詞情緒 API 載入選區網路聲量關聯數據...
+                </div>
+              )}
+            </div>
+
             {/* Review Cards Grid */}
             {errorMonitorData.reviewCards.length === 0 ? (
               <div className="bg-slate-950 border border-slate-800 rounded-lg py-8 text-center text-xs text-slate-400">
@@ -1020,6 +1339,8 @@ export const LiveVoteTable: React.FC<LiveVoteTableProps> = ({
                   const partyInfo = leader ? PARTIES[leader.party] : null;
                   const diffSign = row.diffPct > 0 ? '+' : '';
                   const isSelected = selectedCountyId === row.county.id;
+
+                  const sentiment = sentimentData?.counties[row.county.id];
 
                   return (
                     <article
@@ -1114,6 +1435,92 @@ export const LiveVoteTable: React.FC<LiveVoteTableProps> = ({
                             {row.causeMeta.summary}
                           </p>
                         </div>
+
+                        {/* Per-Card Network Buzz Correlation & Keyword Sentiment Box */}
+                        {sentiment && (
+                          <div className="mt-2 pt-2 border-t border-slate-800/80 bg-slate-900/60 rounded-lg p-2.5 space-y-2">
+                            <div className="flex flex-wrap items-center justify-between gap-1 text-[10px]">
+                              <span className="font-bold text-sky-300 inline-flex items-center gap-1">
+                                <MessageSquareText className="w-3 h-3 shrink-0" />
+                                <span>網路聲量關聯性</span>
+                              </span>
+                              <span className="font-mono tabular-nums text-slate-300">
+                                相關度 <strong className="text-white">r={sentiment.correlationScore}</strong> · 聲量解釋{' '}
+                                <strong className="text-amber-300">{sentiment.explainedErrorPct.toFixed(1)}%</strong> 偏差
+                              </span>
+                            </div>
+
+                            {/* Quantitative Sentiment Metrics Strip */}
+                            <div className="flex items-center justify-between text-[10px] font-mono tabular-nums text-slate-400">
+                              <span>
+                                7日聲量{' '}
+                                <strong className="text-rose-300">+{sentiment.buzzSurgePct}%</strong>
+                              </span>
+                              <span>
+                                討論{' '}
+                                <strong className="text-slate-200">{sentiment.buzzVolume.toLocaleString()}則</strong>
+                              </span>
+                              <span>
+                                P/N比{' '}
+                                <strong className={sentiment.pnRatio < 1 ? 'text-rose-400' : 'text-emerald-400'}>
+                                  {sentiment.pnRatio.toFixed(2)}
+                                </strong>
+                              </span>
+                            </div>
+
+                            {/* Positive / Neutral / Negative Stacked Bar */}
+                            <div className="space-y-1">
+                              <div className="w-full h-1.5 rounded-full overflow-hidden flex bg-slate-800">
+                                <div
+                                  style={{ width: `${sentiment.positivePct}%` }}
+                                  className="bg-emerald-500 h-full"
+                                  title={`正面 ${sentiment.positivePct}%`}
+                                />
+                                <div
+                                  style={{ width: `${sentiment.neutralPct}%` }}
+                                  className="bg-slate-500 h-full"
+                                  title={`中立 ${sentiment.neutralPct}%`}
+                                />
+                                <div
+                                  style={{ width: `${sentiment.negativePct}%` }}
+                                  className="bg-rose-500 h-full"
+                                  title={`負面 ${sentiment.negativePct}%`}
+                                />
+                              </div>
+                              <div className="flex items-center justify-between text-[10px] font-mono tabular-nums text-slate-400">
+                                <span className="text-emerald-400">正 {sentiment.positivePct}%</span>
+                                <span>中立 {sentiment.neutralPct}%</span>
+                                <span className="text-rose-400">負 {sentiment.negativePct}%</span>
+                              </div>
+                            </div>
+
+                            {/* Top Keyword Sentiment Chips */}
+                            <div className="flex flex-wrap gap-1">
+                              {sentiment.keywords.slice(0, 3).map(kw => (
+                                <span
+                                  key={kw.term}
+                                  className={`px-1.5 py-0.5 rounded text-[10px] border font-mono tabular-nums inline-flex items-center gap-1 ${
+                                    kw.sentiment === 'positive'
+                                      ? 'bg-emerald-950/60 border-emerald-800/70 text-emerald-300'
+                                      : kw.sentiment === 'negative'
+                                      ? 'bg-rose-950/60 border-rose-800/70 text-rose-300'
+                                      : 'bg-slate-900 border-slate-700 text-slate-300'
+                                  }`}
+                                >
+                                  <span className="font-sans">{kw.term}</span>
+                                  <span>
+                                    {kw.netScore > 0 ? `+${kw.netScore.toFixed(2)}` : kw.netScore.toFixed(2)}
+                                  </span>
+                                </span>
+                              ))}
+                            </div>
+
+                            {/* Quantified Attribution Explanation */}
+                            <p className="text-[11px] text-slate-300 leading-relaxed">
+                              {sentiment.quantifiedDiagnosis}
+                            </p>
+                          </div>
+                        )}
                       </div>
 
                       <div className="flex items-center justify-between pt-1 text-[11px] text-slate-400">

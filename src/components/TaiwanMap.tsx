@@ -87,10 +87,10 @@ export const TaiwanMap: React.FC<TaiwanMapProps> = ({
 
     // Check scope filter mode (metro / battleground)
     if (filterMode === 'metro' && !county.isMetro) {
-      return { fill: '#1e293b', fillOpacity: 0.35, isDimmed: true };
+      return { fill: 'var(--color-slate-800)', fillOpacity: 0.55, isDimmed: true };
     }
     if (filterMode === 'battleground' && county.status !== 'battleground' && county.status !== 'tpp_contested' && (!isLive || margin >= 4)) {
-      return { fill: '#1e293b', fillOpacity: 0.35, isDimmed: true };
+      return { fill: 'var(--color-slate-800)', fillOpacity: 0.55, isDimmed: true };
     }
 
     // Check Camp Color Filter (陣營顏色濾鏡)
@@ -107,7 +107,7 @@ export const TaiwanMap: React.FC<TaiwanMapProps> = ({
         if (kmtCand && (margin < 4 || getSupport(kmtCand) >= 40)) {
           return { fill: '#1e40af', fillOpacity: 0.7, isDimmed: false };
         }
-        return { fill: '#0f172a', fillOpacity: 0.28, isDimmed: true };
+        return { fill: 'var(--color-slate-800)', fillOpacity: 0.45, isDimmed: true };
       }
 
       if (campFilter === 'pan_green') {
@@ -118,7 +118,7 @@ export const TaiwanMap: React.FC<TaiwanMapProps> = ({
         if (dppCand && (margin < 4 || getSupport(dppCand) >= 40)) {
           return { fill: '#166534', fillOpacity: 0.7, isDimmed: false };
         }
-        return { fill: '#0f172a', fillOpacity: 0.28, isDimmed: true };
+        return { fill: 'var(--color-slate-800)', fillOpacity: 0.45, isDimmed: true };
       }
 
       if (campFilter === 'center') {
@@ -131,7 +131,7 @@ export const TaiwanMap: React.FC<TaiwanMapProps> = ({
         if (county.undecidedRatio >= 18.5 || county.status === 'battleground' || margin < 3.5) {
           return { fill: '#f59e0b', fillOpacity: 0.88, isDimmed: false };
         }
-        return { fill: '#0f172a', fillOpacity: 0.28, isDimmed: true };
+        return { fill: 'var(--color-slate-800)', fillOpacity: 0.45, isDimmed: true };
       }
     }
 
@@ -253,8 +253,8 @@ export const TaiwanMap: React.FC<TaiwanMapProps> = ({
           {/* Subtle Map Ocean Background Elements */}
           <defs>
             <radialGradient id="oceanGlow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#0f172a" stopOpacity="0.8" />
-              <stop offset="100%" stopColor="#020617" stopOpacity="0" />
+              <stop offset="0%" stopColor="var(--color-slate-900)" stopOpacity="0.6" />
+              <stop offset="100%" stopColor="var(--color-slate-950)" stopOpacity="0" />
             </radialGradient>
             <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
               <feGaussianBlur stdDeviation="3.5" result="blur" />
@@ -263,22 +263,22 @@ export const TaiwanMap: React.FC<TaiwanMapProps> = ({
           </defs>
 
           {/* Inset boundary boxes for Matsu & Kinmen from 2022ROCCounty.svg */}
-          <g className="pointer-events-none opacity-80">
+          <g className="pointer-events-none opacity-85">
             {/* Matsu Inset Frame */}
-            <rect x="11.1" y="13" width="148" height="56.1" fill="#090d16" stroke="#475569" strokeWidth="1" strokeDasharray="3 3" rx="4" />
-            <text x="18" y="27" fill="#94a3b8" fontSize="11" fontWeight="700">馬祖連江</text>
+            <rect x="11.1" y="13" width="148" height="56.1" fill="var(--color-slate-950)" stroke="var(--color-slate-700)" strokeWidth="1" strokeDasharray="3 3" rx="4" />
+            <text x="18" y="27" fill="var(--color-slate-400)" fontSize="11" fontWeight="700">馬祖連江</text>
 
             {/* Kinmen Inset Frame */}
-            <rect x="11.1" y="69.1" width="148" height="67.9" fill="#090d16" stroke="#475569" strokeWidth="1" strokeDasharray="3 3" rx="4" />
-            <text x="18" y="84" fill="#94a3b8" fontSize="11" fontWeight="700">金門列島</text>
+            <rect x="11.1" y="69.1" width="148" height="67.9" fill="var(--color-slate-950)" stroke="var(--color-slate-700)" strokeWidth="1" strokeDasharray="3 3" rx="4" />
+            <text x="18" y="84" fill="var(--color-slate-400)" fontSize="11" fontWeight="700">金門列島</text>
 
             {/* Penghu Label Guide */}
-            <text x="56" y="380" fill="#64748b" fontSize="11" fontWeight="700">澎湖群島</text>
+            <text x="56" y="380" fill="var(--color-slate-400)" fontSize="11" fontWeight="700">澎湖群島</text>
           </g>
 
           {/* Tropic of Cancer Line 23.5°N */}
-          <path d="M 180 435 L 590 435" stroke="#334155" strokeWidth="0.8" strokeDasharray="4 6" opacity="0.6" />
-          <text x="595" y="439" fill="#64748b" fontSize="10" fontWeight="600">北回歸線 23.5°N</text>
+          <path d="M 180 435 L 590 435" stroke="var(--color-slate-700)" strokeWidth="0.8" strokeDasharray="4 6" opacity="0.7" />
+          <text x="595" y="439" fill="var(--color-slate-400)" fontSize="10" fontWeight="600">北回歸線 23.5°N</text>
 
           {/* All County Paths from 2022ROCCounty.svg */}
           {TAIWAN_COUNTIES_SVG.map(item => {
